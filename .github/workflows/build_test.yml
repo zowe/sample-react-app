@@ -21,6 +21,10 @@ on:
         description: 'Perform release, Defauls is false'
         required: false
 
+# Least privilege by default; jobs that need more request it explicitly.
+permissions:
+  contents: read
+
 jobs:
   check-permission:
     runs-on: ubuntu-latest
@@ -36,12 +40,15 @@ jobs:
   update-changelog:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      # pushes the auto-generated CHANGELOG.md commit back to the PR branch
+      contents: write
     outputs:
       was_updated: ${{ steps.check-change.outputs.change_detected }}
       check_commit: ${{ steps.check-changelog.outputs.check_commit }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2
         with:
           ref: ${{ github.head_ref }}
           fetch-depth: 0
@@ -106,7 +113,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2
 
       - name: Verify Changelog update
         run: |
@@ -123,10 +130,10 @@ jobs:
     needs: check-permission
     steps:
       - name: '[Prep 1] Checkout'
-        uses: actions/checkout@v2
+        uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2
 
       - name: '[Prep 2] Cache node modules'
-        uses: actions/cache@v3
+        uses: actions/cache@6f8efc29b200d32929f49075959781ed54ec270c # v3
         with:
           # npm cache files are stored in `~/.npm` on Linux/macOS
           path: |
@@ -137,7 +144,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-build-cache-node-modules-
       - name: '[Prep 3] Setup Node'
-        uses: actions/setup-node@v2
+        uses: actions/setup-node@7c12f8017d5436eb855f1ed4399f037a36fbd9e8 # v2
         with:
           node-version: 20
 
